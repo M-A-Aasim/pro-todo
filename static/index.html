@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleek To-Do App - Web Interface</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 28, 45, 0.45);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.35);
+            --green: #10b981;
+            --green-glow: rgba(16, 185, 129, 0.2);
+            --yellow: #f59e0b;
+            --yellow-glow: rgba(245, 158, 11, 0.2);
+            --red: #ef4444;
+            --red-glow: rgba(239, 68, 68, 0.3);
+            
+            --glow-transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 40%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            align-self: start;
+        }
+
+        .app-title-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .app-title-card h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .app-title-card p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-lbl {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .progress-container {
+            margin-top: 1rem;
+        }
+
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            height: 10px;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--primary), var(--green));
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Add Form Styling */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: var(--glow-transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .priority-select-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .priority-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            padding: 0.6rem;
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .priority-btn.active[data-priority="low"] {
+            background: var(--green-glow);
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .priority-btn.active[data-priority="medium"] {
+            background: var(--yellow-glow);
+            border-color: var(--yellow);
+            color: var(--yellow);
+        }
+
+        .priority-btn.active[data-priority="high"] {
+            background: var(--red-glow);
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border: none;
+            border-radius: 8px;
+            padding: 0.8rem 1.5rem;
+            color: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--glow-transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.55);
+        }
+
+        .btn-clear-completed {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--red);
+            margin-top: 1rem;
+        }
+
+        .btn-clear-completed:hover {
+            background: var(--red);
+            color: white;
+            box-shadow: 0 0 15px var(--red-glow);
+        }
+
+        /* Tasks Container (Main Panel) */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Filter Panel */
+        .filter-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-wrapper {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .filters-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Task Cards */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .task-card {
+            display: grid;
+            grid-template-columns: 40px 1fr auto;
+            align-items: start;
+            gap: 1rem;
+            padding: 1.25rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--card-border);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .task-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .task-card.completed-task {
+            opacity: 0.6;
+        }
+
+        .task-card.completed-task .task-title {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* Custom Checkbox */
+        .checkbox-container {
+            display: inline-block;
+            position: relative;
+            padding-left: 28px;
+            cursor: pointer;
+            font-size: 22px;
+            user-select: none;
+            margin-top: 2px;
+        }
+
+        .checkbox-container input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+        .checkmark {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 22px;
+            width: 22px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--card-border);
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-container:hover input ~ .checkmark {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+        }
+
+        .checkbox-container input:checked ~ .checkmark {
+            background-color: var(--green);
+            border-color: var(--green);
+            box-shadow: 0 0 8px var(--green-glow);
+        }
+
+        .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+        }
+
+        .checkbox-container input:checked ~ .checkmark:after {
+            display: block;
+        }
+
+        .checkbox-container .checkmark:after {
+            left: 6px;
+            top: 2px;
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        /* Task Details */
+        .task-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .task-title-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: var(--text-main);
+        }
+
+        .task-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            margin-top: 0.25rem;
+            flex-wrap: wrap;
+        }
+
+        .due-badge {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .due-badge.overdue {
+            color: var(--red);
+            font-weight: 600;
+        }
+
+        .tag-pill {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 0.15rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        /* Action Badges/Buttons */
+        .priority-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .priority-badge.low {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--green);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .priority-badge.medium {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--yellow);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .priority-badge.high {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--red);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            box-shadow: 0 0 5px rgba(239, 68, 68, 0.15);
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 0.45rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .icon-btn.delete-btn:hover {
+            color: white;
+            background: var(--red);
+            border-color: var(--red);
+            box-shadow: 0 0 8px var(--red-glow);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Sidebar: Info, Metrics and Forms -->
+        <div class="sidebar">
+            
+            <!-- Title -->
+            <div class="glass-card app-title-card">
+                <h1>📝 taskFlow</h1>
+                <p>Web Interface & Database</p>
+            </div>
+            
+            <!-- Metrics Panel -->
+            <div class="glass-card" id="metrics-card">
+                <h3 style="font-family: 'Outfit'; font-size: 1.1rem; margin-bottom: 0.75rem;">Database Progress</h3>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-val" id="stat-total">0</div>
+                        <div class="stat-lbl">Total</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="stat-completed" style="color: var(--green);">0</div>
+                        <div class="stat-lbl">Completed</div>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                        <span class="text-muted">Completion Rate</span>
+                        <span id="stat-rate" style="font-weight: 600;">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="rate-bar"></div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-top: 1rem; color: var(--text-muted);">
+                    <span>Pending: <strong id="stat-pending" style="color: var(--text-main);">0</strong></span>
+                    <span>In-Progress: <strong id="stat-running" style="color: var(--text-main);">0</strong></span>
+                    <span>Overdue: <strong id="stat-overdue" style="color: var(--red);">0</strong></span>
+                </div>
+                
+                <button class="btn btn-clear-completed" id="clear-completed-btn">Clear Completed</button>
+            </div>
+            
+            <!-- Quick Add Form -->
+            <div class="glass-card">
+                <h3 style="font-family: 'Outfit'; font-size: 1.1rem; margin-bottom: 1.25rem;">Create Task</h3>
+                <form id="add-task-form">
+                    
+                    <div class="form-group">
+                        <label for="task-title-input">Title</label>
+                        <input type="text" id="task-title-input" class="form-control" placeholder="What needs doing?" required autocomplete="off">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-desc-input">Description</label>
+                        <textarea id="task-desc-input" class="form-control" placeholder="Describe the task details..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <div class="priority-select-group">
+                            <div class="priority-btn" data-priority="low">Low</div>
+                            <div class="priority-btn active" data-priority="medium">Medium</div>
+                            <div class="priority-btn" data-priority="high">High</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-due-input">Due Date</label>
+                        <input type="date" id="task-due-input" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-tags-input">Tags</label>
+                        <input type="text" id="task-tags-input" class="form-control" placeholder="e.g. work, code, study">
+                    </div>
+                    
+                    <button type="submit" class="btn">Add Task</button>
+                    
+                </form>
+            </div>
+            
+        </div>
+
+        <!-- Main Panel: Filters and Task Card List -->
+        <div class="main-content">
+            
+            <!-- Filters Header Panel -->
+            <div class="glass-card filter-panel">
+                
+                <div class="search-wrapper">
+                    <input type="text" id="search-input" class="form-control" placeholder="🔍 Search tasks..." style="border-radius: 8px;">
+                </div>
+                
+                <div class="filters-group">
+                    
+                    <select id="status-filter" class="filter-select">
+                        <option value="">All Statuses</option>
+                        <option value="pending">Pending (Wait)</option>
+                        <option value="in-progress">In Progress (Run)</option>
+                        <option value="completed">Completed (Done)</option>
+                    </select>
+                    
+                    <select id="priority-filter" class="filter-select">
+                        <option value="">All Priorities</option>
+                        <option value="low">Low Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="high">High Priority</option>
+                    </select>
+                    
+                    <select id="sort-select" class="filter-select">
+                        <option value="">Sort: Default (ID)</option>
+                        <option value="due">Sort: Due Date</option>
+                        <option value="priority">Sort: Priority</option>
+                        <option value="created">Sort: Created Date</option>
+                        <option value="status">Sort: Status</option>
+                    </select>
+                    
+                </div>
+                
+            </div>
+
+            <!-- Task List Cards -->
+            <div class="task-list" id="task-list-container">
+                <!-- Task Cards will be inserted here dynamically -->
+                <div class="glass-card" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                    Loading tasks...
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+
+    <!-- AJAX Fetch Operations -->
+    <script src="app.js"></script>
+</body>
+</html>
